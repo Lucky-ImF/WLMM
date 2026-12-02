@@ -41,7 +41,7 @@ namespace WSMM
         private bool StartingUp = true;
         private bool HasOldChanges = false;
 
-        private string WLMM_Version = "1.6.0";
+        private string WLMM_Version = "1.6.1";
         private string Datatable_Version = string.Empty;
         private string DLSS5_BaseFilesVersion = string.Empty;
         private string DLSS5_BaseFilesLatestVersion = string.Empty;
@@ -4660,7 +4660,7 @@ namespace WSMM
                 {
                     foreach (string Ent in NPCData_Sandbox_List)
                     {
-                        CompiledNPCData_SandboxEntries += Ent + ",\n";
+                        CompiledNPCData_SandboxEntries += Ent;
                     }
                     CompiledNPCData_SandboxEntries = CompiledNPCData_SandboxEntries.TrimEnd('\n');
                     CompiledNPCData_SandboxEntries = CompiledNPCData_SandboxEntries.TrimEnd(',');
@@ -4700,7 +4700,7 @@ namespace WSMM
                 {
                     foreach (string Ent in NPCStaticData_List)
                     {
-                        CompiledNPCStaticDataEntries += Ent + ",\n";
+                        CompiledNPCStaticDataEntries += Ent;
                     }
                     CompiledNPCStaticDataEntries = CompiledNPCStaticDataEntries.TrimEnd('\n');
                     CompiledNPCStaticDataEntries = CompiledNPCStaticDataEntries.TrimEnd(',');

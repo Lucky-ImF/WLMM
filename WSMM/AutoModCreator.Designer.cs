@@ -5822,7 +5822,7 @@
             Characters_Voice.Name = "Characters_Voice";
             Characters_Voice.Size = new Size(252, 21);
             Characters_Voice.TabIndex = 12;
-            Characters_Voice.Text = "Maya";
+            Characters_Voice.Text = "VoiceActor_Maya";
             // 
             // label138
             // 
@@ -5900,7 +5900,6 @@
             BackColor = Color.FromArgb(32, 34, 81);
             ClientSize = new Size(615, 997);
             ControlBox = false;
-            Controls.Add(tabControl1);
             Controls.Add(CharactersGB);
             Controls.Add(TattoosGB);
             Controls.Add(CurrentlyEditing_LL);
@@ -5916,6 +5915,7 @@
             Controls.Add(CharCustomBox);
             Controls.Add(FurCustomizationGB);
             Controls.Add(PropsGB);
+            Controls.Add(tabControl1);
             DoubleBuffered = true;
             FormBorderStyle = FormBorderStyle.SizableToolWindow;
             Name = "AutoModCreator";
