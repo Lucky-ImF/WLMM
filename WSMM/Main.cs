@@ -491,9 +491,9 @@ namespace WSMM
 
         private void LoadDatatableVersion()
         {
-            if (File.Exists(Application.StartupPath + @"System\DatatableVersion.ini"))
+            if (File.Exists(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\Version.dat"))
             {
-                Datatable_Version = File.ReadAllText(Application.StartupPath + @"System\DatatableVersion.ini");
+                Datatable_Version = LoadedWLVersion + " - " + File.ReadAllText(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\Version.dat");
             }
         }
 
@@ -1218,6 +1218,8 @@ namespace WSMM
                     Tutorial_1.BringToFront();
                 }
             }
+
+            LoadDatatableVersion();
         }
 
         private void SaveSession()
@@ -3234,16 +3236,14 @@ namespace WSMM
             string NPCData_Sandbox = string.Empty;
             string NPCStaticData = string.Empty;
 
-            BS_BaseGameCharacterCustomizationFile.Invoke((System.Windows.Forms.MethodInvoker)delegate
-            {
-                GameCharacterCustom = File.ReadAllText(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\" + BS_BaseGameCharacterCustomizationFile.Text);
-            });
+            
 
             try
             {
                 BS_BaseClothesOutfitFile.Invoke((System.Windows.Forms.MethodInvoker)delegate
                 {
                     ClothesOutfit = File.ReadAllText(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\" + BS_BaseClothesOutfitFile.Text);
+                    BuildLog += "+ + Loading ClothesOutfit JSON: " + Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\" + BS_BaseClothesOutfitFile.Text + "\n";
                 });
             }
             catch (Exception)
@@ -3256,6 +3256,7 @@ namespace WSMM
                 BS_BaseGameCharacterOutfitFile.Invoke((System.Windows.Forms.MethodInvoker)delegate
                 {
                     GameCharacterOutfits = File.ReadAllText(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\" + BS_BaseGameCharacterOutfitFile.Text);
+                    BuildLog += "+ + Loading GameCharacterOutfits JSON: " + Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\" + BS_BaseGameCharacterOutfitFile.Text + "\n";
                 });
             }
             catch (Exception)
@@ -3265,26 +3266,42 @@ namespace WSMM
 
             try
             {
-                if (File.Exists(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\" + BS_BaseGameSandboxPropsFile.Text))
+                BS_BaseGameCharacterCustomizationFile.Invoke((System.Windows.Forms.MethodInvoker)delegate
                 {
-                    SandboxProps = File.ReadAllText(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\" + BS_BaseGameSandboxPropsFile.Text);
-                }
-                else
+                    GameCharacterCustom = File.ReadAllText(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\" + BS_BaseGameCharacterCustomizationFile.Text);
+                    BuildLog += "+ + Loading GameCharacterCustomization JSON: " + Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\" + BS_BaseGameCharacterCustomizationFile.Text + "\n";
+                });
+            }
+            catch (Exception)
+            {
+                return "Base DT_GameCharacterCustomization was not found.";
+            }
+
+            try
+            {
+                BS_BaseGameSandboxPropsFile.Invoke((System.Windows.Forms.MethodInvoker)delegate
                 {
-                    Debug.WriteLine(File.Exists(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\" + BS_BaseGameSandboxPropsFile.Text));
-                    BuildLog += "+ - DT_SandboxProps not found. Skipping prop mods.\n";
-                    SandboxProps = "";
-                    //Skipping Props
-                    if (File.Exists(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\DT_SandboxProps_Generated.json"))
+                    if (File.Exists(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\" + BS_BaseGameSandboxPropsFile.Text))
                     {
-                        File.Delete(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\DT_SandboxProps_Generated.json");
+                        SandboxProps = File.ReadAllText(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\" + BS_BaseGameSandboxPropsFile.Text);
+                        BuildLog += "+ + Loading SandboxProps JSON: " + Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\" + BS_BaseGameSandboxPropsFile.Text + "\n";
                     }
-                }
+                    else
+                    {
+                        BuildLog += "+ - DT_SandboxProps not found. Skipping prop mods.\n";
+                        SandboxProps = "";
+                        //Skipping Props
+                        if (File.Exists(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\DT_SandboxProps_Generated.json"))
+                        {
+                            File.Delete(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\DT_SandboxProps_Generated.json");
+                        }
+                    }
+                });
+                
             }
             catch (Exception ex)
             {
-                Debug.WriteLine(ex.Message);
-                BuildLog += "+ - DT_SandboxProps not found. Skipping prop mods.\n";
+                BuildLog += "+ - ERROR: DT_SandboxProps not found. Skipping prop mods. Exception: " + ex.Message + "\n";
                 SandboxProps = "";
                 //Skipping Props
                 if (File.Exists(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\DT_SandboxProps_Generated.json"))
@@ -3295,24 +3312,28 @@ namespace WSMM
 
             try
             {
-                if (File.Exists(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\" + BS_BaseGameTattooFile.Text))
+                BS_BaseGameTattooFile.Invoke((System.Windows.Forms.MethodInvoker)delegate
                 {
-                    Tattoos = File.ReadAllText(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\" + BS_BaseGameTattooFile.Text);
-                }
-                else
-                {
-                    BuildLog += "+ - DT_Tattoo not found. Skipping tattoo mods.\n";
-                    Tattoos = "";
-                    //Skipping Tattoos
-                    if (File.Exists(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\DT_Tattoo_Generated.json"))
+                    if (File.Exists(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\" + BS_BaseGameTattooFile.Text))
                     {
-                        File.Delete(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\DT_Tattoo_Generated.json");
+                        Tattoos = File.ReadAllText(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\" + BS_BaseGameTattooFile.Text);
+                        BuildLog += "+ + Loading Tattoo JSON: " + Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\" + BS_BaseGameTattooFile.Text + "\n";
                     }
-                }
+                    else
+                    {
+                        BuildLog += "+ - DT_Tattoo not found. Skipping tattoo mods.\n";
+                        Tattoos = "";
+                        //Skipping Tattoos
+                        if (File.Exists(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\DT_Tattoo_Generated.json"))
+                        {
+                            File.Delete(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\DT_Tattoo_Generated.json");
+                        }
+                    }
+                });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                BuildLog += "+ - DT_Tattoo not found. Skipping tattoo mods.\n";
+                BuildLog += "+ - ERROR: DT_Tattoo not found. Skipping tattoo mods. Exception: " + ex.Message + "\n";
                 Tattoos = "";
                 //Skipping Tattoos
                 if (File.Exists(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\DT_Tattoo_Generated.json"))
@@ -3323,18 +3344,43 @@ namespace WSMM
 
             try
             {
+                bool NotFound = false;
                 if (File.Exists(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\" + "DT_NPCData_Sandbox_Default.json"))
                 {
                     NPCData_Sandbox = File.ReadAllText(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\" + "DT_NPCData_Sandbox_Default.json");
+                    BuildLog += "+ + Loading NPCData_Sandbox JSON: " + Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\" + "DT_NPCData_Sandbox_Default.json" + "\n";
+                    if (File.Exists(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\" + "DT_NPCStaticData_Default.json"))
+                    {
+                        NPCStaticData = File.ReadAllText(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\" + "DT_NPCStaticData_Default.json");
+                        BuildLog += "+ + Loading NPCStaticData JSON: " + Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\" + "DT_NPCStaticData_Default.json" + "\n";
+                    }
+                    else
+                    {
+                        NotFound = true;
+                    }
                 }
-                if (File.Exists(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\" + "DT_NPCStaticData_Default.json"))
+                else
                 {
-                    NPCStaticData = File.ReadAllText(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\" + "DT_NPCStaticData_Default.json");
+                    NotFound = true;
+                }
+                if (NotFound == true)
+                {
+                    BuildLog += "+ - DT_NPCData_Sandbox_Default or DT_NPCStaticData_Default not found. Skipping character mods.\n";
+                    if (File.Exists(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\DT_NPCData_Sandbox_Generated.json"))
+                    {
+                        File.Delete(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\DT_NPCData_Sandbox_Generated.json");
+                    }
+                    if (File.Exists(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\DT_NPCStaticData_Generated.json"))
+                    {
+                        File.Delete(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\DT_NPCStaticData_Generated.json");
+                    }
+                    NPCData_Sandbox = "";
+                    NPCStaticData = "";
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                BuildLog += "+ - DT_NPCData_Sandbox_Default or DT_NPCStaticData_Default not found. Skipping character mods.\n";
+                BuildLog += "+ - ERROR: DT_NPCData_Sandbox_Default or DT_NPCStaticData_Default not found. Skipping character mods. Exception: " + ex.Message + "\n";
                 if (File.Exists(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\DT_NPCData_Sandbox_Generated.json"))
                 {
                     File.Delete(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\DT_NPCData_Sandbox_Generated.json");
@@ -3343,6 +3389,8 @@ namespace WSMM
                 {
                     File.Delete(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\DT_NPCStaticData_Generated.json");
                 }
+                NPCData_Sandbox = "";
+                NPCStaticData = "";
             }
 
             List<string> Entries = new List<string>();
@@ -3384,48 +3432,83 @@ namespace WSMM
             string ClothesOutfitNameMap_Path = string.Empty;
             BS_BaseClothesOutfitFile.Invoke((System.Windows.Forms.MethodInvoker)delegate
             {
-                ClothesOutfitNameMap_Path = Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\" + BS_BaseClothesOutfitFile.Text.Replace(".json", "") + "_NameMap.txt";
+                ClothesOutfitNameMap_Path = Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\" + BS_BaseClothesOutfitFile.Text.Replace(".json", "_NameMap.txt");
             });
-
             if (File.Exists(ClothesOutfitNameMap_Path) == false)
             {
                 ClothesOutfitNameMap_Path = Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\DT_ClothesOutfit_Default_NameMap.txt";
             }
+            BuildLog += "+ + Loading ClothesOutfit NameMap: " + ClothesOutfitNameMap_Path + "\n";
 
             string OutfitFileNameMap_Path = string.Empty;
             BS_BaseGameCharacterOutfitFile.Invoke((System.Windows.Forms.MethodInvoker)delegate
             {
-                OutfitFileNameMap_Path = Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\" + BS_BaseGameCharacterOutfitFile.Text.Replace(".json", "") + "_NameMap.txt";
+                OutfitFileNameMap_Path = Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\" + BS_BaseGameCharacterOutfitFile.Text.Replace(".json", "_NameMap.txt");
             });
-
             if (File.Exists(OutfitFileNameMap_Path) == false)
             {
                 OutfitFileNameMap_Path = Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\DT_GameCharacterOutfits_Default_NameMap.txt";
             }
+            BuildLog += "+ + Loading GameCharacterOutfits NameMap: " + OutfitFileNameMap_Path + "\n";
+
+            string GameCharacterCustNameMap_Path = string.Empty;
+            BS_BaseGameCharacterCustomizationFile.Invoke((System.Windows.Forms.MethodInvoker)delegate
+            {
+                GameCharacterCustNameMap_Path = Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\" + BS_BaseGameCharacterCustomizationFile.Text.Replace(".json", "_NameMap.txt");
+            });
+            if (File.Exists(GameCharacterCustNameMap_Path) == false)
+            {
+                GameCharacterCustNameMap_Path = Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\DT_GameCharacterCustomization_Default_NameMap.txt";
+            }
+            BuildLog += "+ + Loading GameCharacterCustomization NameMap: " + GameCharacterCustNameMap_Path + "\n";
 
             string[] NameMap_ClothesOutfit_Defaults = File.ReadAllLines(ClothesOutfitNameMap_Path);
             string[] NameMap_Defaults = File.ReadAllLines(OutfitFileNameMap_Path);
-            string[] CustomNameMap_Defaults = File.ReadAllLines(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\DT_GameCharacterCustomization_Default_NameMap.txt");
+            string[] CustomNameMap_Defaults = File.ReadAllLines(GameCharacterCustNameMap_Path);
             string[] SandboxPropsNameMap_Defaults = null;
             if (SandboxProps != "")
             {
-                SandboxPropsNameMap_Defaults = File.ReadAllLines(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\DT_SandboxProps_Default_NameMap.txt");
+                string SandboxPropsNameMap_Path = string.Empty;
+                BS_BaseGameSandboxPropsFile.Invoke((System.Windows.Forms.MethodInvoker)delegate
+                {
+                    SandboxPropsNameMap_Path = Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\" + BS_BaseGameSandboxPropsFile.Text.Replace(".json", "_NameMap.txt");
+                });
+                if (File.Exists(SandboxPropsNameMap_Path) == false)
+                {
+                    SandboxPropsNameMap_Path = Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\DT_SandboxProps_Default_NameMap.txt";
+                }
+                BuildLog += "+ + Loading Sandbox Props NameMap: " + SandboxPropsNameMap_Path + "\n";
+
+                SandboxPropsNameMap_Defaults = File.ReadAllLines(SandboxPropsNameMap_Path);
             }
             string[] TattooNameMap_Defaults = null;
             if (Tattoos != "")
             {
-                TattooNameMap_Defaults = File.ReadAllLines(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\DT_Tattoo_Default_NameMap.txt");
+                string TattooNameMap_Path = string.Empty;
+                BS_BaseGameTattooFile.Invoke((System.Windows.Forms.MethodInvoker)delegate
+                {
+                    TattooNameMap_Path = Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\" + BS_BaseGameTattooFile.Text.Replace(".json", "_NameMap.txt");
+                });
+                if (File.Exists(TattooNameMap_Path) == false)
+                {
+                    TattooNameMap_Path = Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\DT_Tattoo_Default_NameMap.txt";
+                }
+                BuildLog += "+ + Loading Tattoo NameMap: " + TattooNameMap_Path + "\n";
+
+                TattooNameMap_Defaults = File.ReadAllLines(TattooNameMap_Path);
             }
 
             string[] NPCData_SandboxNameMap_Defaults = null;
             if (NPCData_Sandbox != "")
             {
                 NPCData_SandboxNameMap_Defaults = File.ReadAllLines(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\DT_NPCData_Sandbox_Default_NameMap.txt");
+                BuildLog += "+ + Loading NPCData_Sandbox NameMap: " + Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\DT_NPCData_Sandbox_Default_NameMap.txt" + "\n";
             }
             string[] NPCStaticDataNameMap_Defaults = null;
             if (NPCStaticData != "")
             {
                 NPCStaticDataNameMap_Defaults = File.ReadAllLines(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\DT_NPCStaticData_Default_NameMap.txt");
+                BuildLog += "+ + Loading NPCStaticData NameMap: " + Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\DT_NPCStaticData_Default_NameMap.txt" + "\n";
             }
 
             string Original_Entry = File.ReadAllText(Application.StartupPath + @"DataTables\" + LoadedWLVersion + @"\DT_ClothesOutfit_Entry_Default.json");
@@ -4229,7 +4312,7 @@ namespace WSMM
                         }
                     }
                 }
-                else if (GetCleanString(contents, "Variant") == "Characters")
+                else if (GetCleanString(contents, "Variant") == "Characters" && NPCData_Sandbox != "" && NPCStaticData != "")
                 {
                     NPCData_SandboxEntry = NPCData_SandboxEntry.Replace("[CHAR_NAME]", GetCleanString(contents, "[CHAR_NAME]", true));
                     NPCData_SandboxEntry = NPCData_SandboxEntry.Replace("[CUST_PROFILE]", GetCleanString(contents, "[CUST_PROFILE]", true));
